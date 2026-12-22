@@ -1,24 +1,14 @@
-.EXPORT_ALL_VARIABLES:
+PYTHON_VERSION ?= 3.13
 
-# Virtual Environment variables
-SHELL = /bin/bash
-PYTHON_VERSION = 3.13
-PY = python3
-VENV = .venv
-BIN=$(VENV)/bin
+.PHONY: setup test test-python lint
 
-export BASH_ENV=$(VENV)/bin/activate
+setup:
+	uv sync --python $(PYTHON_VERSION) --managed-python --all-groups --link-mode=copy
 
-$(VENV): pyproject.toml
-	@uv self update || true
-	@uv venv --python ${PYTHON_VERSION} --python-fetch automatic --python-preference only-managed --link-mode=copy -q
-	@uv sync --all-groups --link-mode=copy
+test: test-python
 
-test: $(VENV) ## run all tests
-	@echo "TODO: Add test commands here"
+test-python: setup
+	.venv/bin/python -m pytest -o pythonpath=python python/tests/ -v
 
-test-python: $(VENV) ## run python tests
-	pytest python/tests/
-	
-lint: $(VENV) ## Linting - only report issues, don't fix
-	@echo "TODO: Add linting commands here"
+lint:
+	uvx ruff check python/
